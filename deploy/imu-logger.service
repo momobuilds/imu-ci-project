@@ -1,0 +1,23 @@
+# systemd unit for running imu_logger on a Raspberry Pi.
+# Install: sudo cp deploy/imu-logger.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now imu-logger
+# Logs:    journalctl -u imu-logger -f
+[Unit]
+Description=ICM-20948 IMU logger
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/imu_logger --bus /dev/i2c-1 --rate 100
+StandardOutput=append:/var/log/imu-logger/imu.csv
+StandardError=journal
+Restart=on-failure
+RestartSec=2
+DynamicUser=yes
+SupplementaryGroups=i2c
+ProtectSystem=strict
+ProtectHome=yes
+LogsDirectory=imu-logger
+
+[Install]
+WantedBy=multi-user.target
